@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>每週精選新聞</title>
+<style id="css">
+:root{--bg:#faf8f5;--card:#fff;--text:#1f1d1a;--muted:#6b665f;--accent:#c2410c;--line:#e8e3dc;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171513;--card:#211e1b;--text:#f1ede7;--muted:#a39d94;--accent:#fb923c;--line:#35302b}}
+:root[data-theme="dark"]{--bg:#171513;--card:#211e1b;--text:#f1ede7;--muted:#a39d94;--accent:#fb923c;--line:#35302b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.7}
+main{max-width:720px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:1.7rem;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 20px}
+select,input,textarea,#q{width:100%;padding:10px 12px;font-size:1rem;font-family:inherit;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);margin-bottom:12px}
+textarea{min-height:80px;resize:vertical}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+.tag{display:inline-block;font-size:.75rem;color:var(--accent);border:1px solid var(--accent);border-radius:99px;padding:0 9px;margin-bottom:6px}
+.card h2{font-size:1.15rem;margin:0 0 6px;line-height:1.4}
+.card p{margin:0 0 12px;color:var(--muted)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:.85rem;color:var(--muted)}
+.btn{background:var(--accent);color:#fff;text-decoration:none;padding:7px 14px;border-radius:99px;font-size:.9rem;border:0;cursor:pointer;font-family:inherit}
+.btn.alt{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:99px;padding:5px 14px;font-size:.9rem;cursor:pointer}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.wk{font-size:.75rem;color:var(--muted);margin-left:6px}
+#info,#msg{color:var(--muted);font-size:.9rem;margin:0 0 12px}
+#admin{border:2px dashed var(--accent);border-radius:14px;padding:16px;margin-bottom:24px}
+#admin h3{margin:0 0 12px}
+#admin label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:2px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.cand{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:8px 12px;margin-bottom:6px;font:inherit;font-size:.9rem;cursor:pointer}
+.cand.done{opacity:.5}
+</style>
+</head>
+<body>
+<main id="root"></main>
+<script type="application/json" id="data">[{"week":"2026/11/30 – 12/06","items":[{"tag":"科技","title":"範例標題：這裡放新聞標題","summary":"範例摘要：用兩三句話說明這則新聞的重點，以及你為什麼推薦。","source":"來源媒體","youtube":"https://www.youtube.com/"},{"tag":"財經","title":"範例標題：第二則新聞","summary":"範例摘要：把你的重點整理寫在這裡。","source":"來源媒體","youtube":"https://www.youtube.com/"},{"tag":"國際","title":"黃仁勳聽證會重點整理　川普致電內幕、晶片走私疑雲一次看","summary":"","source":"中央社","youtube":"","link":"https://www.cna.com.tw/news/aopl/202612040039.aspx"},{"tag":"環境","title":"「超級聖嬰現象」已逾監測標準 WMO估持續至明年5月","summary":"","source":"公視新聞","youtube":"","link":"https://news.pts.org.tw/article/838591"}]},{"week":"2026/11/23 – 11/29","items":[{"tag":"國際","title":"範例標題：上週的新聞","summary":"範例摘要：過去的週次會保留在下拉選單中。","source":"來源媒體","youtube":"https://www.youtube.com/"}]}]</script>
+<script id="app">
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let D; try { D = JSON.parse($("data").textContent); } catch (e) { D = []; }
+let cat = "全部", W = 0, editing = false, canEdit = false, delArm = false, cs = "全部";
+// 候選新聞（取自中央社、公視新聞首頁，2026/12/05）。想更新候選清單時，請 Claude 重新抓取。
+const CNA = "https://www.cna.com.tw/news/", PTS = "https://news.pts.org.tw/article/";
+const CAND = [
+  {source:"中央社",tag:"國際",title:"輝達：將由高階主管出席台積電活動　黃仁勳不會出席",link:CNA+"aopl/202612053001.aspx"},
+  {source:"中央社",tag:"國際",title:"川普將赴台積電亞利桑那廠會魏哲家　稱沒看到黃仁勳違法跡象",link:CNA+"aopl/202612040321.aspx"},
+  {source:"中央社",tag:"國際",title:"黃仁勳聽證會重點整理　川普致電內幕、晶片走私疑雲一次看",link:CNA+"aopl/202612040039.aspx"},
+  {source:"中央社",tag:"國際",title:"歐盟對中國輪胎及感熱紙課反補貼稅　稅率最高70.5%",link:CNA+"aopl/202612040309.aspx"},
+  {source:"中央社",tag:"科技",title:"路透：美晶片出口新規上路後　亞洲AI基建融資遭延宕",link:CNA+"aopl/202612040322.aspx"},
+  {source:"中央社",tag:"科技",title:"駁AI泡沫化　AWS高層：AI代理推升算力需求、趨勢加速",link:CNA+"ait/202612040134.aspx"},
+  {source:"中央社",tag:"財經",title:"外陸資11月淨匯出82.78億美元　創單月新高",link:CNA+"afe/202612040274.aspx"},
+  {source:"中央社",tag:"財經",title:"新台幣貶值3.5分　央行：待美國升息強勢美元將見頂",link:CNA+"afe/202612040251.aspx"},
+  {source:"中央社",tag:"財經",title:"AI與科技股占比低　倫敦FTSE 100首破1萬1千點",link:CNA+"afe/202612040320.aspx"},
+  {source:"中央社",tag:"政治",title:"花蓮縣長選舉啟動驗票　近17萬張選票20天內完成",link:CNA+"asoc/202612040038.aspx"},
+  {source:"中央社",tag:"政治",title:"無人機居核心　華爾街日報揭台灣「地獄景象」防禦構想阻共軍登陸",link:CNA+"aipl/202612040307.aspx"},
+  {source:"中央社",tag:"政治",title:"賴總統挺中小微企業　明年起每年挹注約250億元",link:CNA+"aipl/202612040302.aspx"},
+  {source:"公視新聞",tag:"國際",title:"美國會猛攻晶片外流、婚外情細節 黃仁勳聽證會應答重點一次看",link:PTS+"838614"},
+  {source:"公視新聞",tag:"國際",title:"對抗數位疲勞、手機成癮 美青年改回使用一般手機",link:PTS+"838714"},
+  {source:"公視新聞",tag:"國際",title:"南韓戒嚴風波兩週年 尹錫悅涉內亂罪仍審理中",link:PTS+"838719"},
+  {source:"公視新聞",tag:"政治",title:"立院普發2萬條例 卓揆任內第11度不副署",link:PTS+"838599"},
+  {source:"公視新聞",tag:"政治",title:"花蓮縣長選舉重新計票啟動 張峻、游淑貞首日皆未現身",link:PTS+"838708"},
+  {source:"公視新聞",tag:"環境",title:"因應公投卓揆指須凝聚共識修法 重啟核二、核三及SMR納選項",link:PTS+"838707"},
+  {source:"公視新聞",tag:"環境",title:"「超級聖嬰現象」已逾監測標準 WMO估持續至明年5月",link:PTS+"838591"},
+  {source:"公視新聞",tag:"生活",title:"新光人壽電子保單遭異常存取 金管會證實逾500保戶受影響",link:PTS+"838597"},
+  {source:"公視新聞",tag:"生活",title:"沙拉油缺貨、價格上漲 經濟部：將協調業者增產",link:PTS+"838693"},
+  {source:"公視新聞",tag:"生活",title:"基本生活費、綜所稅免稅額調高 2027報稅新制一次看",link:PTS+"838437"},
+  {source:"公視新聞",tag:"社福人權",title:"「普栓達」藥價調降近7成 藥師公會憂缺藥潮",link:PTS+"838692"},
+  {source:"公視新聞",tag:"社福人權",title:"美光勞資爭議3度協調 工會修正10點內容",link:PTS+"838589"}
+];
+
+$("root").innerHTML = '<h1>📰 每週精選新聞</h1><p class="sub">我挑選的本週重點，附摘要與 YouTube 連結</p>' +
+  '<div id="bar"></div><section id="admin" hidden></section>' +
+  '<input id="q" type="search" placeholder="🔍 搜尋標題、摘要、來源…" aria-label="搜尋">' +
+  '<div class="chips" id="chips"></div><select id="week" aria-label="選擇週次"></select><p id="info"></p><div id="list"></div>';
+const sel = $("week"), q = $("q");
+
+function fillWeeks(){
+  sel.innerHTML = "";
+  D.forEach((w, i) => sel.add(new Option(w.week || "(未命名)", i)));
+  if (W >= D.length) W = 0;
+  sel.value = W;
+}
+function render(){
+  const i = +sel.value || 0, kw = q.value.trim().toLowerCase();
+  const tags = ["全部", ...new Set(D.flatMap(w => w.items.map(n => n.tag).filter(Boolean)))];
+  if (!tags.includes(cat)) cat = "全部";
+  $("chips").innerHTML = tags.map(t => `<button class="chip${t === cat ? " on" : ""}" data-t="${esc(t)}">${esc(t)}</button>`).join("");
+  let pool = kw ? D.flatMap(w => w.items.map(n => ({...n, week: w.week}))) : (D[i] ? D[i].items : []);
+  pool = pool.filter(n => (cat === "全部" || n.tag === cat) && (!kw || ((n.title||"") + (n.summary||"") + (n.source||"") + (n.tag||"")).toLowerCase().includes(kw)));
+  sel.style.display = kw ? "none" : "";
+  $("info").textContent = kw ? `搜尋全部週次：找到 ${pool.length} 則` : "";
+  $("list").innerHTML = pool.length ? pool.map(n => `
+    <article class="card">
+      <span class="tag">${esc(n.tag||"")}</span>${n.week ? `<span class="wk">${esc(n.week)}</span>` : ""}
+      <h2>${esc(n.title||"")}</h2>
+      <p>${esc(n.summary||"")}</p>
+      <div class="row"><span>來源：${esc(n.source||"")}</span>
+      <span>${/^https:\/\//.test(n.link||"") ? `<a class="btn alt" href="${esc(n.link)}" target="_blank" rel="noopener">原文</a> ` : ""}${/^https:\/\//.test(n.youtube||"") ? `<a class="btn" href="${esc(n.youtube)}" target="_blank" rel="noopener">▶ 看 YouTube</a>` : ""}</span></div>
+    </article>`).join("") : '<p class="sub">沒有符合的新聞</p>';
+}
+$("chips").onclick = e => { const t = e.target.dataset.t; if (t) { cat = t; render(); } };
+q.oninput = render;
+sel.onchange = () => { W = +sel.value; render(); };
+
+// ---------- 編輯後台（只有擁有者／編輯者看得到） ----------
+function mk(tag, text, cls, fn){ const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; if (fn) e.onclick = fn; return e; }
+function field(parent, label, obj, key, multi){
+  parent.append(mk("label", label));
+  const i = document.createElement(multi ? "textarea" : "input");
+  i.value = obj[key] || ""; i.oninput = () => { obj[key] = i.value; };
+  parent.append(i);
+}
+function drawAdmin(){
+  const a = $("admin"); a.hidden = !editing; a.innerHTML = "";
+  if (!editing) return;
+  a.append(mk("h3", "✏️ 編輯後台"));
+  const top = mk("div", "", "btns");
+  top.append(mk("button", "＋ 新增一週", "btn alt", () => { D.unshift({week: "", items: [{tag: "", title: "", summary: "", source: "", youtube: ""}]}); W = 0; delArm = false; drawAdmin(); }));
+  a.append(top);
+  if (D.length){
+    const ws = document.createElement("select");
+    D.forEach((w, i) => ws.add(new Option(w.week || "(未命名)", i)));
+    ws.value = W; ws.onchange = () => { W = +ws.value; delArm = false; drawAdmin(); };
+    a.append(ws);
+    const w = D[W];
+    field(a, "週次標題（例：2026/12/07 – 12/13）", w, "week");
+    w.items.forEach((n, k) => {
+      const box = mk("div", "", "item");
+      box.append(mk("strong", "第 " + (k + 1) + " 則"));
+      field(box, "分類", n, "tag"); field(box, "標題", n, "title"); field(box, "摘要", n, "summary", true);
+      field(box, "來源", n, "source"); field(box, "原文連結（https://…）", n, "link"); field(box, "YouTube 連結（https://…）", n, "youtube");
+      box.append(mk("button", "刪除這則", "btn alt", () => { w.items.splice(k, 1); drawAdmin(); }));
+      a.append(box);
+    });
+    const b = mk("div", "", "btns");
+    b.append(mk("button", "＋ 新增一則", "btn alt", () => { w.items.push({tag: "", title: "", summary: "", source: "", youtube: ""}); drawAdmin(); }));
+    b.append(mk("button", delArm ? "再按一次確認刪除整週" : "刪除這一週", "btn alt", () => { if (!delArm) { delArm = true; drawAdmin(); } else { D.splice(W, 1); W = 0; delArm = false; drawAdmin(); } }));
+    a.append(b);
+    a.append(mk("h3", "📥 從中央社、公視新聞挑選（點一下加入「" + (w.week || "這一週") + "」）"));
+    const fb = mk("div", "", "btns");
+    ["全部", "中央社", "公視新聞"].forEach(s => fb.append(mk("button", s, "chip" + (s === cs ? " on" : ""), () => { cs = s; drawAdmin(); })));
+    a.append(fb);
+    CAND.filter(c => cs === "全部" || c.source === cs).forEach(c => {
+      const done = w.items.some(n => n.link === c.link);
+      a.append(mk("button", (done ? "✓ " : "＋ ") + "[" + c.source + "・" + c.tag + "] " + c.title, "cand" + (done ? " done" : ""), () => {
+        if (done) return;
+        w.items.push({tag: c.tag, title: c.title, summary: "", source: c.source, youtube: "", link: c.link});
+        drawAdmin();
+      }));
+    });
+    a.append(mk("p", "點選後新聞會加到上方清單最後面，請補上摘要和 YouTube 連結，再按儲存並發布。", "sub"));
+  }
+  const s = mk("div", "", "btns");
+  s.append(mk("button", "💾 儲存並發布", "btn", save));
+  a.append(s, Object.assign(mk("p", ""), {id: "msg"}));
+}
+function build(d){
+  const j = JSON.stringify(d).replace(/</g, "\\u003c");
+  return '<!DOCTYPE html>\n<html lang="zh-Hant">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<title>每週精選新聞</title>\n<style id="css">' +
+    $("css").textContent + '</style>\n</head>\n<body>\n<main id="root"></main>\n<script type="application/json" id="data">' + j +
+    '<\/script>\n<script id="app">' + $("app").textContent + '<\/script>\n</body>\n</html>';
+}
+async function save(){
+  const m = $("msg"); m.textContent = "發布中…";
+  try {
+    const art = await claude.use("artifact");
+    if (!art) { m.textContent = "目前無法儲存（此檢視沒有編輯權限）。"; return; }
+    await art.publish(build(D));
+    m.textContent = "已發布，頁面即將重新載入。";
+  } catch (e) {
+    m.textContent = e && (e.code === "conflict") ? "有新版本已發布，頁面將重新載入。" :
+      e && (e.code === "not_writer" || e.code === "not_granted") ? "你沒有這個頁面的編輯權限。" : "儲存失敗，請稍後再試。";
+  }
+}
+(async () => {
+  try {
+    const u = await claude.use("user");
+    canEdit = !!(u && await u.canEdit());
+  } catch (e) {}
+  if (!canEdit) return;
+  const btn = mk("button", "✏️ 編輯後台", "btn alt", () => { editing = !editing; delArm = false; drawAdmin(); });
+  btn.style.marginBottom = "16px";
+  $("bar").append(btn);
+})();
+
+const h = parseInt((location.hash || "").slice(2));
+if (h >= 0 && h < D.length) W = h;
+fillWeeks(); render();
+</script>
+</body>
+</html>
