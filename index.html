@@ -56,10 +56,8 @@ const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){re
 const keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const len=s=>[...String(s||"").replace(/\s/g,"")].length;
 const https=u=>/^https:\/\//.test(u||"");
-const keyOf=n=>n.link||n.youtube||n.title||"";
 let D=[],CAND=[],candStatus="尚未載入",cat="全部",W=0,editing=false,showLogin=false,currentUser=null,delArm=false,cs="全部";
-let favs=load("news-favs",[]),favOnly=false,shown=[],warned="";
-if(!Array.isArray(favs))favs=[];
+let warned="";
 const openItems=new WeakSet(),pending=new Set();
 
 function setTheme(t){document.documentElement.dataset.theme=t;const b=$("theme");if(b)b.textContent=t==="dark"?"☀️ 淺色":"🌙 深色"}
@@ -71,34 +69,18 @@ $("theme").onclick=()=>{const t=document.documentElement.dataset.theme==="dark"?
 
 function fillWeeks(){sel.innerHTML="";D.forEach((w,i)=>sel.add(new Option(w.week||"(未命名)",i)));if(W>=D.length)W=0;sel.value=W}
 function render(){
-  const i=+sel.value||0,kw=q.value.trim().toLowerCase(),all=kw||favOnly;
+  const i=+sel.value||0,kw=q.value.trim().toLowerCase(),all=!!kw;
   const tags=["全部",...new Set(D.flatMap(w=>w.items.map(n=>n.tag).filter(Boolean)))];
   if(!tags.includes(cat))cat="全部";
-  $("chips").innerHTML=`<button class="chip${favOnly?" on":""}" data-fav="1">★ 收藏 ${favs.length}</button>`+tags.map(t=>`<button class="chip${t===cat?" on":""}" data-t="${esc(t)}">${esc(t)}</button>`).join("");
-  let pool=favOnly?favs:kw?D.flatMap(w=>w.items.map(n=>({...n,week:w.week}))):(D[i]?D[i].items.map(n=>({...n,week:D[i].week})):[]);
+  $("chips").innerHTML=tags.map(t=>`<button class="chip${t===cat?" on":""}" data-t="${esc(t)}">${esc(t)}</button>`).join("");
+  let pool=kw?D.flatMap(w=>w.items.map(n=>({...n,week:w.week}))):(D[i]?D[i].items.map(n=>({...n,week:D[i].week})):[]);
   pool=pool.filter(n=>(cat==="全部"||n.tag===cat)&&(!kw||((n.title||"")+(n.summary||"")+(n.source||"")+(n.tag||"")).toLowerCase().includes(kw)));
-  shown=pool;
   sel.style.display=all?"none":"";
-  $("info").textContent=favOnly?`我的收藏：${pool.length} 則（只存在這台裝置）`:kw?`搜尋全部週次：找到 ${pool.length} 則`:"";
-  $("list").innerHTML=pool.length?pool.map((n,k)=>{
-    const f=favs.some(x=>keyOf(x)===keyOf(n));
-    return `<article class="card">${n.tag?`<span class="tag">${esc(n.tag)}</span>`:""}${all&&n.week?`<span class="wk">${esc(n.week)}</span>`:""}<h2>${esc(n.title||"")}</h2><p>${esc(n.summary||"")}</p><div class="row"><span>來源：${esc(n.source||"")}</span><span>${https(n.link)?`<a class="btn alt" href="${esc(n.link)}" target="_blank" rel="noopener">原文</a> `:""}${https(n.youtube)?`<a class="btn" href="${esc(n.youtube)}" target="_blank" rel="noopener">▶ YouTube</a>`:""}</span></div><div class="row" style="margin-top:10px;justify-content:flex-start"><button class="btn alt" data-save="${k}">${f?"★ 已收藏":"☆ 收藏"}</button><button class="btn alt" data-share="${k}">↗ 分享</button></div></article>`}).join(""):`<p class="sub">${favOnly&&!favs.length?"還沒有收藏的新聞":"沒有符合的新聞"}</p>`;
+  $("info").textContent=kw?`搜尋全部週次：找到 ${pool.length} 則`:"";
+  $("list").innerHTML=pool.length?pool.map(n=>{
+    return `<article class="card">${n.tag?`<span class="tag">${esc(n.tag)}</span>`:""}${all&&n.week?`<span class="wk">${esc(n.week)}</span>`:""}<h2>${esc(n.title||"")}</h2><p>${esc(n.summary||"")}</p><div class="row"><span>來源：${esc(n.source||"")}</span><span>${https(n.link)?`<a class="btn alt" href="${esc(n.link)}" target="_blank" rel="noopener">原文</a> `:""}${https(n.youtube)?`<a class="btn" href="${esc(n.youtube)}" target="_blank" rel="noopener">▶ YouTube</a>`:""}</span></div></article>`}).join(""):'<p class="sub">沒有符合的新聞</p>';
 }
-$("chips").onclick=e=>{const d=e.target.dataset;if(d.fav){favOnly=!favOnly;render()}else if(d.t){cat=d.t;render()}};
-$("list").onclick=async e=>{
-  const b=e.target,d=b.dataset;
-  if(d.save!==undefined){
-    const n=shown[+d.save],k=keyOf(n),had=favs.some(x=>keyOf(x)===k);
-    favs=had?favs.filter(x=>keyOf(x)!==k):[{...n},...favs];keep("news-favs",favs);render();
-  }else if(d.share!==undefined){
-    const n=shown[+d.share];
-    const url=https(n.link)?n.link:https(n.youtube)?n.youtube:location.href.split("#")[0]+(n.week?"#w="+encodeURIComponent(n.week):"");
-    try{
-      if(navigator.share)await navigator.share({title:n.title||"NEWS",url});
-      else{await navigator.clipboard.writeText((n.title||"")+"\n"+url);b.textContent="✓ 已複製"}
-    }catch(err){if(err.name!=="AbortError")prompt("請複製連結",url)}
-  }
-};
+$("chips").onclick=e=>{const t=e.target.dataset.t;if(t){cat=t;render()}};
 q.oninput=render;sel.onchange=()=>{W=+sel.value;render()};
 
 function mk(t,tx,c,fn){const e=document.createElement(t);if(tx)e.textContent=tx;if(c)e.className=c;if(fn)e.onclick=fn;return e}
