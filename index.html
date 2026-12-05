@@ -3,8 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title> NEWS</title>
-<!-- 引入 Supabase JS SDK -->
+<title>NEWS</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style id="css">
 :root{--bg:#faf8f5;--card:#fff;--text:#1f1d1a;--muted:#6b665f;--accent:#c2410c;--line:#e8e3dc;
@@ -36,52 +35,25 @@ textarea{min-height:80px;resize:vertical}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .item{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
 .cand{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:8px 12px;margin-bottom:6px;font:inherit;font-size:.9rem;cursor:pointer}
+.cand small{display:block;color:var(--muted);font-size:.8rem;margin-top:2px;line-height:1.4}
 .cand.done{opacity:.5}
 </style>
 </head>
 <body>
 <main id="root"></main>
 <script id="app">
-// ========== 1. 請在這裡填入你的 Supabase 連線資訊 ==========
 const SUPABASE_URL = "https://dyhtacvrogvpzsytrxxh.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_yPzFxCPNwat8WWomONxAQw_C-WoDfgv";
-  const WORKER_URL = "https://news-fetcher2.jsotchan224.workers.dev";
+const WORKER_URL = "https://news-fetcher2.jsotchan224.workers.dev";
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-// ==========================================================
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 let D = [];
+let CAND = [];
+let candStatus = "尚未載入候選新聞";
 let cat = "全部", W = 0, editing = false, showLogin = false, currentUser = null, delArm = false, cs = "全部";
-
-const CNA = "https://www.cna.com.tw/news/", PTS = "https://news.pts.org.tw/article/";
-const CAND = [
-  {source:"中央社",tag:"國際",title:"輝達：將由高階主管出席台積電活動　黃仁勳不會出席",link:CNA+"aopl/202612053001.aspx"},
-  {source:"中央社",tag:"國際",title:"川普將赴台積電亞利桑那廠會魏哲家　稱沒看到黃仁勳違法跡象",link:CNA+"aopl/202612040321.aspx"},
-  {source:"中央社",tag:"國際",title:"黃仁勳聽證會重點整理　川普致電內幕、晶片走私疑雲一次看",link:CNA+"aopl/202612040039.aspx"},
-  {source:"中央社",tag:"國際",title:"歐盟對中國輪胎及感熱紙課反補貼稅　稅率最高70.5%",link:CNA+"aopl/202612040309.aspx"},
-  {source:"中央社",tag:"科技",title:"路透：美晶片出口新規上路後　亞洲AI基建融資遭延宕",link:CNA+"aopl/202612040322.aspx"},
-  {source:"中央社",tag:"科技",title:"駁AI泡沫化　AWS高層：AI代理推升算力需求、趨勢加速",link:CNA+"ait/202612040134.aspx"},
-  {source:"中央社",tag:"財經",title:"外陸資11月淨匯出82.78億美元　創單月新高",link:CNA+"afe/202612040274.aspx"},
-  {source:"中央社",tag:"財經",title:"新台幣貶值3.5分　央行：待美國升息強勢美元將見頂",link:CNA+"afe/202612040251.aspx"},
-  {source:"中央社",tag:"財經",title:"AI與科技股占比低　倫敦FTSE 100首破1萬1千點",link:CNA+"afe/202612040320.aspx"},
-  {source:"中央社",tag:"政治",title:"花蓮縣長選舉啟動驗票　近17萬張選票20天內完成",link:CNA+"asoc/202612040038.aspx"},
-  {source:"中央社",tag:"政治",title:"無人機居核心　華爾街日報揭台灣「地獄景象」防禦構想阻共軍登陸",link:CNA+"aipl/202612040307.aspx"},
-  {source:"中央社",tag:"政治",title:"賴總統挺中小微企業　明年起每年挹注約250億元",link:CNA+"aipl/202612040302.aspx"},
-  {source:"公視新聞",tag:"國際",title:"美國會猛攻晶片外流、婚外情細節 黃仁勳聽證會應答重點一次看",link:PTS+"838614"},
-  {source:"公視新聞",tag:"國際",title:"對抗數位疲勞、手機成癮 美青年改回使用一般手機",link:PTS+"838714"},
-  {source:"公視新聞",tag:"國際",title:"南韓戒嚴風波兩週年 尹錫悅涉內亂罪仍審理中",link:PTS+"838719"},
-  {source:"公視新聞",tag:"政治",title:"立院普發2萬條例 卓揆任內第11度不副署",link:PTS+"838599"},
-  {source:"公視新聞",tag:"政治",title:"花蓮縣長選舉重新計票啟動 張峻、游淑貞首日皆未現身",link:PTS+"838708"},
-  {source:"公視新聞",tag:"環境",title:"因應公投卓揆指須凝聚共識修法 重啟核二、核三及SMR納選項",link:PTS+"838707"},
-  {source:"公視新聞",tag:"環境",title:"「超級聖嬰現象」已逾監測標準 WMO估持續至明年5月",link:PTS+"838591"},
-  {source:"公視新聞",tag:"生活",title:"新光人壽電子保單遭異常存取 金管會證實逾500保戶受影響",link:PTS+"838597"},
-  {source:"公視新聞",tag:"生活",title:"沙拉油缺貨、價格上漲 經濟部：將協調業者增產",link:PTS+"838693"},
-  {source:"公視新聞",tag:"生活",title:"基本生活費、綜所稅免稅額調高 2027報稅新制一次看",link:PTS+"838437"},
-  {source:"公視新聞",tag:"社福人權",title:"「普栓達」藥價調降近7成 藥師公會憂缺藥潮",link:PTS+"838692"},
-  {source:"公視新聞",tag:"社福人權",title:"美光勞資爭議3度協調 工會修正10點內容",link:PTS+"838589"}
-];
 
 $("root").innerHTML = '<h1>📰 每週精選新聞</h1><p class="sub">我挑選的本週重點，附摘要與 YouTube 連結</p>' +
   '<div id="bar"></div><section id="login-box" hidden></section><section id="admin" hidden></section>' +
@@ -117,7 +89,6 @@ $("chips").onclick = e => { const t = e.target.dataset.t; if (t) { cat = t; rend
 q.oninput = render;
 sel.onchange = () => { W = +sel.value; render(); };
 
-// ---------- 2. 權限與登入 UI ----------
 function mk(tag, text, cls, fn){ const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; if (fn) e.onclick = fn; return e; }
 function field(parent, label, obj, key, multi){
   parent.append(mk("label", label));
@@ -158,7 +129,20 @@ function drawLogin(){
   box.append(emailIn, passIn, btn, msg);
 }
 
-// ---------- 3. 編輯後台 ----------
+async function fetchCandidates(){
+  candStatus = "⏳ 正在自動抓取報導者、中央社、公視最新新聞與摘要…";
+  if (editing) drawAdmin();
+  try {
+    const res = await fetch(WORKER_URL);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    CAND = await res.json();
+    candStatus = `✅ 已自動抓回 ${CAND.length} 則最新新聞（含摘要）`;
+  } catch (e) {
+    candStatus = "❌ 抓取失敗：" + e.message;
+  }
+  if (editing) drawAdmin();
+}
+
 function drawAdmin(){
   const a = $("admin"); a.hidden = !editing || !currentUser; a.innerHTML = "";
   if (a.hidden) return;
@@ -185,67 +169,18 @@ function drawAdmin(){
     b.append(mk("button", "＋ 新增一則", "btn alt", () => { w.items.push({tag: "", title: "", summary: "", source: "", youtube: ""}); drawAdmin(); }));
     b.append(mk("button", delArm ? "再按一次確認刪除整週" : "刪除這一週", "btn alt", () => { if (!delArm) { delArm = true; drawAdmin(); } else { D.splice(W, 1); W = 0; delArm = false; drawAdmin(); } }));
     a.append(b);
-    a.append(mk("h3", "📥 從中央社、公視新聞挑選（點一下加入「" + (w.week || "這一週") + "」）"));
+
+    a.append(mk("h3", "📥 自動抓取清單：報導者、中央社、公視新聞（點一下加入「" + (w.week || "這一週") + "」）"));
+    const statusRow = mk("div", "", "btns");
+    statusRow.append(mk("button", "🔄 重新抓取最新新聞", "btn alt", fetchCandidates));
+    a.append(statusRow, mk("p", candStatus, "sub"));
+
     const fb = mk("div", "", "btns");
-    ["全部", "中央社", "公視新聞"].forEach(s => fb.append(mk("button", s, "chip" + (s === cs ? " on" : ""), () => { cs = s; drawAdmin(); })));
+    ["全部", "報導者", "中央社", "公視新聞"].forEach(s => fb.append(mk("button", s, "chip" + (s === cs ? " on" : ""), () => { cs = s; drawAdmin(); })));
     a.append(fb);
+
     CAND.filter(c => cs === "全部" || c.source === cs).forEach(c => {
       const done = w.items.some(n => n.link === c.link);
-      a.append(mk("button", (done ? "✓ " : "＋ ") + "[" + c.source + "・" + c.tag + "] " + c.title, "cand" + (done ? " done" : ""), () => {
+      const btn = mk("button", "", "cand" + (done ? " done" : ""), () => {
         if (done) return;
-        w.items.push({tag: c.tag, title: c.title, summary: "", source: c.source, youtube: "", link: c.link});
-        drawAdmin();
-      }));
-    });
-    a.append(mk("p", "點選後新聞會加到上方清單最後面，請補上摘要和 YouTube 連結，再按儲存並發布。", "sub"));
-  }
-  const s = mk("div", "", "btns");
-  s.append(mk("button", "💾 儲存並發布", "btn", save));
-  a.append(s, Object.assign(mk("p", ""), {id: "msg"}));
-}
-
-// ---------- 4. 儲存與讀取 Supabase 資料 ----------
-async function save(){
-  const m = $("msg"); m.textContent = "儲存至資料庫中…";
-  const { error } = await sb
-    .from("news_store")
-    .upsert({ id: 1, data: D, updated_at: new Date().toISOString() });
-
-  if (error) {
-    m.textContent = "儲存失敗：" + error.message;
-  } else {
-    m.textContent = "✅ 已成功發布！";
-    fillWeeks();
-    render();
-  }
-}
-
-async function init(){
-  // 檢查是否已登入
-  const { data: { session } } = await sb.auth.getSession();
-  currentUser = session ? session.user : null;
-  drawBar();
-
-  // 從 Supabase 讀取新聞資料
-  const { data, error } = await sb
-    .from("news_store")
-    .select("data")
-    .eq("id", 1)
-    .single();
-
-  if (error) {
-    $("list").innerHTML = `<p class="sub">讀取資料失敗：${esc(error.message)}</p>`;
-    return;
-  }
-
-  D = data.data || [];
-  const h = parseInt((location.hash || "").slice(2));
-  if (h >= 0 && h < D.length) W = h;
-  fillWeeks();
-  render();
-}
-
-init();
-</script>
-</body>
-</html>
+        w.items.push({tag: c.tag, title: c.title, summary: c.summary || "", source: c.source, youtube: "", link: c.link});
