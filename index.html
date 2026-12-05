@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>每週精選新聞</title>
+<title>NEWS</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#faf8f5;--card:#fff;--text:#1f1d1a;--muted:#6b665f;--accent:#c2410c;--line:#e8e3dc}
@@ -48,7 +48,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let D=[],CAND=[],candStatus="尚未載入",cat="全部",W=0,editing=false,showLogin=false,currentUser=null,delArm=false,cs="全部";
 
-$("root").innerHTML='<h1>📰 每週精選新聞</h1><p class="sub">我挑選的本週重點，附摘要與 YouTube 連結</p><div id="bar"></div><section id="login-box" hidden></section><section id="admin" hidden></section><input id="q" type="search" placeholder="🔍 搜尋標題、摘要、來源…"><div class="chips" id="chips"></div><select id="week"></select><p id="info"></p><div id="list"><p class="sub">載入新聞中…</p></div>';
+$("root").innerHTML='<h1>📰 NEWS</h1><p class="sub">我挑選的本週重點，附摘要與 YouTube 連結</p><div id="bar"></div><section id="login-box" hidden></section><section id="admin" hidden></section><input id="q" type="search" placeholder="🔍 搜尋標題、摘要、來源…"><div class="chips" id="chips"></div><select id="week"></select><p id="info"></p><div id="list"><p class="sub">載入新聞中…</p></div>';
 const sel=$("week"),q=$("q");
 
 function fillWeeks(){sel.innerHTML="";D.forEach((w,i)=>sel.add(new Option(w.week||"(未命名)",i)));if(W>=D.length)W=0;sel.value=W}
@@ -124,18 +124,19 @@ function drawAdmin(){
     ["全部","報導者","中央社","公視新聞"].forEach(s=>fb.append(mk("button",s,"chip"+(s===cs?" on":""),()=>{cs=s;drawAdmin()})));
     a.append(fb);
     CAND.filter(c=>cs==="全部"||c.source===cs).forEach(c=>{
-      const targetTarget=c.link||c.youtube;
+      const targetUrl=c.link||c.youtube;
       const done=w.items.some(n=>(n.link&&n.link===c.link)||(n.youtube&&n.youtube===c.youtube));
       const btn=mk("button","","cand"+(done?" done":""),async()=>{
         if(done)return;
-        const needFull=(!c.summary||c.summary.length<200)&&targetTarget;
-        const item={tag:c.tag,title:c.title,summary:needFull?"⏳ 正在自動擷取 250–400 字完整摘要…":c.summary,source:c.source,youtube:c.youtube||"",link:c.link||""};
+        const needFull=(!c.summary||c.summary.length<200)&&targetUrl;
+        const item={tag:c.tag,title:c.title,summary:needFull?"⏳ 正在自動擷取 200–400 字完整摘要…":c.summary,source:c.source,youtube:c.youtube||"",link:c.link||""};
         w.items.push(item);drawAdmin();
         if(needFull){
           try{
-            const r=await fetch(WORKER_URL+"?url="+encodeURIComponent(targetTarget));
+            const r=await fetch(WORKER_URL+"?url="+encodeURIComponent(targetUrl));
             const d=await r.json();
             item.summary=(d.summary&&d.summary.length>c.summary.length)?d.summary:c.summary;
+            if(d.youtube)item.youtube=d.youtube;
           }catch(e){item.summary=c.summary}
           drawAdmin();
         }
