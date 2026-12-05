@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>每週精選新聞</title>
+<title>NEWS</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#faf8f5;--card:#fff;--text:#1f1d1a;--muted:#6b665f;--accent:#c2410c;--line:#e8e3dc}
@@ -14,7 +14,7 @@ main{max-width:720px;margin:0 auto;padding:28px 18px 60px}
 h1{font-size:1.7rem;margin:0 0 4px}
 .sub{color:var(--muted);margin:0 0 20px}
 select,input,textarea{width:100%;padding:10px 12px;font-size:1rem;font-family:inherit;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);margin-bottom:12px}
-textarea{min-height:80px;resize:vertical}
+textarea{min-height:110px;resize:vertical}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
 .tag{display:inline-block;font-size:.75rem;color:var(--accent);border:1px solid var(--accent);border-radius:99px;padding:0 9px;margin-bottom:6px}
 .card h2{font-size:1.15rem;margin:0 0 6px;line-height:1.4}
@@ -91,10 +91,10 @@ function drawLogin(){
   }),msg);
 }
 async function fetchCandidates(){
-  candStatus="⏳ 正在抓取報導者、中央社、公視最新新聞…";if(editing)drawAdmin();
+  candStatus="⏳ 正在抓取本週報導者、中央社、公視新聞…";if(editing)drawAdmin();
   try{
     const r=await fetch(WORKER_URL);if(!r.ok)throw new Error("HTTP "+r.status);
-    CAND=await r.json();candStatus=`✅ 已抓回 ${CAND.length} 則最新新聞（含摘要）`;
+    CAND=await r.json();candStatus=`✅ 已抓回本週 ${CAND.length} 則新聞（點選加入時會自動抓滿 250–400 字摘要）`;
   }catch(e){candStatus="❌ 抓取失敗："+e.message}
   if(editing)drawAdmin();
 }
@@ -117,7 +117,7 @@ function drawAdmin(){
     const b=mk("div","","btns");
     b.append(mk("button","＋ 新增一則","btn alt",()=>{w.items.push({tag:"",title:"",summary:"",source:"",youtube:""});drawAdmin()}));
     b.append(mk("button",delArm?"再按一次確認刪除整週":"刪除這一週","btn alt",()=>{if(!delArm){delArm=true;drawAdmin()}else{D.splice(W,1);W=0;delArm=false;drawAdmin()}}));
-    a.append(b,mk("h3","📥 自動抓取：報導者、中央社、公視新聞"));
+    a.append(b,mk("h3","📥 本週新聞：報導者、中央社、公視新聞"));
     const sr=mk("div","","btns");sr.append(mk("button","🔄 重新抓取","btn alt",fetchCandidates));
     a.append(sr,mk("p",candStatus,"sub"));
     const fb=mk("div","","btns");
@@ -125,8 +125,19 @@ function drawAdmin(){
     a.append(fb);
     CAND.filter(c=>cs==="全部"||c.source===cs).forEach(c=>{
       const done=w.items.some(n=>n.link===c.link);
-      const btn=mk("button","","cand"+(done?" done":""),()=>{
-        if(done)return;w.items.push({tag:c.tag,title:c.title,summary:c.summary||"",source:c.source,youtube:"",link:c.link});drawAdmin();
+      const btn=mk("button","","cand"+(done?" done":""),async()=>{
+        if(done)return;
+        const needFull=!c.summary||c.summary.length<200;
+        const item={tag:c.tag,title:c.title,summary:needFull?"⏳ 正在自動擷取 250–400 字完整摘要…":c.summary,source:c.source,youtube:"",link:c.link};
+        w.items.push(item);drawAdmin();
+        if(needFull){
+          try{
+            const r=await fetch(WORKER_URL+"?url="+encodeURIComponent(c.link));
+            const d=await r.json();
+            item.summary=(d.summary&&d.summary.length>c.summary.length)?d.summary:c.summary;
+          }catch(e){item.summary=c.summary}
+          drawAdmin();
+        }
       });
       btn.append(document.createTextNode((done?"✓ ":"＋ ")+"["+c.source+"・"+c.tag+"] "+c.title));
       if(c.summary)btn.append(mk("small",c.summary));a.append(btn);
