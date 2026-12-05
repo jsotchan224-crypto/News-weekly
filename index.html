@@ -128,10 +128,10 @@ function drawAdmin(){
       const done=w.items.some(n=>(n.link&&n.link===c.link)||(n.youtube&&n.youtube===c.youtube));
       const btn=mk("button","","cand"+(done?" done":""),async()=>{
         if(done)return;
-        const needFull=(!c.summary||c.summary.length<200)&&targetUrl;
-        const item={tag:c.tag,title:c.title,summary:needFull?"⏳ 正在自動擷取 200–400 字完整摘要…":c.summary,source:c.source,youtube:c.youtube||"",link:c.link||""};
+        const needFetch=((!c.summary||c.summary.length<200)||(!c.youtube&&c.source==="公視新聞"))&&targetUrl;
+        const item={tag:c.tag,title:c.title,summary:needFetch?"⏳ 正在自動擷取 200–400 字完整摘要與影片…":c.summary,source:c.source,youtube:c.youtube||"",link:c.link||""};
         w.items.push(item);drawAdmin();
-        if(needFull){
+        if(needFetch){
           try{
             const r=await fetch(WORKER_URL+"?url="+encodeURIComponent(targetUrl));
             const d=await r.json();
