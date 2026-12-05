@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>NEWS</title>
+<title>每週精選新聞</title>
+<!-- 引入 Supabase JS SDK -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style id="css">
 :root{--bg:#faf8f5;--card:#fff;--text:#1f1d1a;--muted:#6b665f;--accent:#c2410c;--line:#e8e3dc;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -27,9 +29,9 @@ textarea{min-height:80px;resize:vertical}
 .chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:99px;padding:5px 14px;font-size:.9rem;cursor:pointer}
 .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .wk{font-size:.75rem;color:var(--muted);margin-left:6px}
-#info,#msg{color:var(--muted);font-size:.9rem;margin:0 0 12px}
-#admin{border:2px dashed var(--accent);border-radius:14px;padding:16px;margin-bottom:24px}
-#admin h3{margin:0 0 12px}
+#info,#msg,#auth-msg{color:var(--muted);font-size:.9rem;margin:0 0 12px}
+#admin,#login-box{border:2px dashed var(--accent);border-radius:14px;padding:16px;margin-bottom:24px}
+#admin h3,#login-box h3{margin:0 0 12px}
 #admin label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:2px}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .item{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
@@ -39,13 +41,19 @@ textarea{min-height:80px;resize:vertical}
 </head>
 <body>
 <main id="root"></main>
-<script type="application/json" id="data">[{"week":"2026/11/30 – 12/06","items":[{"tag":"科技","title":"範例標題：這裡放新聞標題","summary":"範例摘要：用兩三句話說明這則新聞的重點，以及你為什麼推薦。","source":"來源媒體","youtube":"https://www.youtube.com/"},{"tag":"財經","title":"範例標題：第二則新聞","summary":"範例摘要：把你的重點整理寫在這裡。","source":"來源媒體","youtube":"https://www.youtube.com/"},{"tag":"國際","title":"黃仁勳聽證會重點整理　川普致電內幕、晶片走私疑雲一次看","summary":"","source":"中央社","youtube":"","link":"https://www.cna.com.tw/news/aopl/202612040039.aspx"},{"tag":"環境","title":"「超級聖嬰現象」已逾監測標準 WMO估持續至明年5月","summary":"","source":"公視新聞","youtube":"","link":"https://news.pts.org.tw/article/838591"}]},{"week":"2026/11/23 – 11/29","items":[{"tag":"國際","title":"範例標題：上週的新聞","summary":"範例摘要：過去的週次會保留在下拉選單中。","source":"來源媒體","youtube":"https://www.youtube.com/"}]}]</script>
 <script id="app">
+// ========== 1. 請在這裡填入你的 Supabase 連線資訊 ==========
+const SUPABASE_URL = "https://dyhtacvrogvpzsytrxxh.supabase.co/rest/v1/";
+const SUPABASE_ANON_KEY = "sb_publishable_yPzFxCPNwat8WWomONxAQw_C-WoDfgv";
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+// ==========================================================
+
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let D; try { D = JSON.parse($("data").textContent); } catch (e) { D = []; }
-let cat = "全部", W = 0, editing = false, canEdit = false, delArm = false, cs = "全部";
-// 候選新聞（取自中央社、公視新聞首頁，2026/12/05）。想更新候選清單時，請 Claude 重新抓取。
+
+let D = [];
+let cat = "全部", W = 0, editing = false, showLogin = false, currentUser = null, delArm = false, cs = "全部";
+
 const CNA = "https://www.cna.com.tw/news/", PTS = "https://news.pts.org.tw/article/";
 const CAND = [
   {source:"中央社",tag:"國際",title:"輝達：將由高階主管出席台積電活動　黃仁勳不會出席",link:CNA+"aopl/202612053001.aspx"},
@@ -74,10 +82,10 @@ const CAND = [
   {source:"公視新聞",tag:"社福人權",title:"美光勞資爭議3度協調 工會修正10點內容",link:PTS+"838589"}
 ];
 
-$("root").innerHTML = '<h1>📰 每週精選新聞</h1><p class="sub">週一早上新聞團體</p>' +
-  '<div id="bar"></div><section id="admin" hidden></section>' +
+$("root").innerHTML = '<h1>📰 每週精選新聞</h1><p class="sub">我挑選的本週重點，附摘要與 YouTube 連結</p>' +
+  '<div id="bar"></div><section id="login-box" hidden></section><section id="admin" hidden></section>' +
   '<input id="q" type="search" placeholder="🔍 搜尋標題、摘要、來源…" aria-label="搜尋">' +
-  '<div class="chips" id="chips"></div><select id="week" aria-label="選擇週次"></select><p id="info"></p><div id="list"></div>';
+  '<div class="chips" id="chips"></div><select id="week" aria-label="選擇週次"></select><p id="info"></p><div id="list"><p class="sub">載入新聞中…</p></div>';
 const sel = $("week"), q = $("q");
 
 function fillWeeks(){
@@ -108,7 +116,7 @@ $("chips").onclick = e => { const t = e.target.dataset.t; if (t) { cat = t; rend
 q.oninput = render;
 sel.onchange = () => { W = +sel.value; render(); };
 
-// ---------- 編輯後台（只有擁有者／編輯者看得到） ----------
+// ---------- 2. 權限與登入 UI ----------
 function mk(tag, text, cls, fn){ const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; if (fn) e.onclick = fn; return e; }
 function field(parent, label, obj, key, multi){
   parent.append(mk("label", label));
@@ -116,9 +124,43 @@ function field(parent, label, obj, key, multi){
   i.value = obj[key] || ""; i.oninput = () => { obj[key] = i.value; };
   parent.append(i);
 }
+
+function drawBar(){
+  const bar = $("bar"); bar.innerHTML = "";
+  const wrap = mk("div", "", "btns");
+  if (currentUser) {
+    wrap.append(mk("button", editing ? "收起後台" : "✏️ 編輯後台", "btn alt", () => { editing = !editing; delArm = false; drawBar(); drawAdmin(); }));
+    wrap.append(mk("button", "登出", "btn alt", async () => {
+      await sb.auth.signOut();
+      currentUser = null; editing = false; drawBar(); drawAdmin();
+    }));
+  } else {
+    wrap.append(mk("button", "🔑 管理員登入", "btn alt", () => { showLogin = !showLogin; drawLogin(); }));
+  }
+  bar.append(wrap);
+}
+
+function drawLogin(){
+  const box = $("login-box"); box.hidden = !showLogin || !!currentUser; box.innerHTML = "";
+  if (box.hidden) return;
+  box.append(mk("h3", "🔑 管理員登入"));
+  const emailIn = Object.assign(document.createElement("input"), {type: "email", placeholder: "Email"});
+  const passIn = Object.assign(document.createElement("input"), {type: "password", placeholder: "密碼"});
+  const msg = Object.assign(mk("p", ""), {id: "auth-msg"});
+  const btn = mk("button", "登入", "btn", async () => {
+    msg.textContent = "登入中…";
+    const { data, error } = await sb.auth.signInWithPassword({ email: emailIn.value.trim(), password: passIn.value });
+    if (error) { msg.textContent = "登入失敗：" + error.message; return; }
+    currentUser = data.user; showLogin = false; editing = true;
+    drawLogin(); drawBar(); drawAdmin();
+  });
+  box.append(emailIn, passIn, btn, msg);
+}
+
+// ---------- 3. 編輯後台 ----------
 function drawAdmin(){
-  const a = $("admin"); a.hidden = !editing; a.innerHTML = "";
-  if (!editing) return;
+  const a = $("admin"); a.hidden = !editing || !currentUser; a.innerHTML = "";
+  if (a.hidden) return;
   a.append(mk("h3", "✏️ 編輯後台"));
   const top = mk("div", "", "btns");
   top.append(mk("button", "＋ 新增一週", "btn alt", () => { D.unshift({week: "", items: [{tag: "", title: "", summary: "", source: "", youtube: ""}]}); W = 0; delArm = false; drawAdmin(); }));
@@ -160,38 +202,49 @@ function drawAdmin(){
   s.append(mk("button", "💾 儲存並發布", "btn", save));
   a.append(s, Object.assign(mk("p", ""), {id: "msg"}));
 }
-function build(d){
-  const j = JSON.stringify(d).replace(/</g, "\\u003c");
-  return '<!DOCTYPE html>\n<html lang="zh-Hant">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<title>每週精選新聞</title>\n<style id="css">' +
-    $("css").textContent + '</style>\n</head>\n<body>\n<main id="root"></main>\n<script type="application/json" id="data">' + j +
-    '<\/script>\n<script id="app">' + $("app").textContent + '<\/script>\n</body>\n</html>';
-}
+
+// ---------- 4. 儲存與讀取 Supabase 資料 ----------
 async function save(){
-  const m = $("msg"); m.textContent = "發布中…";
-  try {
-    const art = await claude.use("artifact");
-    if (!art) { m.textContent = "目前無法儲存（此檢視沒有編輯權限）。"; return; }
-    await art.publish(build(D));
-    m.textContent = "已發布，頁面即將重新載入。";
-  } catch (e) {
-    m.textContent = e && (e.code === "conflict") ? "有新版本已發布，頁面將重新載入。" :
-      e && (e.code === "not_writer" || e.code === "not_granted") ? "你沒有這個頁面的編輯權限。" : "儲存失敗，請稍後再試。";
+  const m = $("msg"); m.textContent = "儲存至資料庫中…";
+  const { error } = await sb
+    .from("news_store")
+    .upsert({ id: 1, data: D, updated_at: new Date().toISOString() });
+
+  if (error) {
+    m.textContent = "儲存失敗：" + error.message;
+  } else {
+    m.textContent = "✅ 已成功發布！";
+    fillWeeks();
+    render();
   }
 }
-(async () => {
-  try {
-    const u = await claude.use("user");
-    canEdit = !!(u && await u.canEdit());
-  } catch (e) {}
-  if (!canEdit) return;
-  const btn = mk("button", "✏️ 編輯後台", "btn alt", () => { editing = !editing; delArm = false; drawAdmin(); });
-  btn.style.marginBottom = "16px";
-  $("bar").append(btn);
-})();
 
-const h = parseInt((location.hash || "").slice(2));
-if (h >= 0 && h < D.length) W = h;
-fillWeeks(); render();
+async function init(){
+  // 檢查是否已登入
+  const { data: { session } } = await sb.auth.getSession();
+  currentUser = session ? session.user : null;
+  drawBar();
+
+  // 從 Supabase 讀取新聞資料
+  const { data, error } = await sb
+    .from("news_store")
+    .select("data")
+    .eq("id", 1)
+    .single();
+
+  if (error) {
+    $("list").innerHTML = `<p class="sub">讀取資料失敗：${esc(error.message)}</p>`;
+    return;
+  }
+
+  D = data.data || [];
+  const h = parseInt((location.hash || "").slice(2));
+  if (h >= 0 && h < D.length) W = h;
+  fillWeeks();
+  render();
+}
+
+init();
 </script>
 </body>
 </html>
