@@ -6,32 +6,37 @@
 <title>NEWS</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#faf8f5;--card:#fff;--text:#1f1d1a;--muted:#6b665f;--accent:#c2410c;--line:#e8e3dc}
-@media(prefers-color-scheme:dark){:root{--bg:#171513;--card:#211e1b;--text:#f1ede7;--muted:#a39d94;--accent:#fb923c;--line:#35302b}}
+:root{--bg:#f6f3ee;--card:#fff;--text:#1f1d1a;--muted:#6b665f;--accent:#c2410c;--on:#fff;--line:#e8e3dc}
+:root[data-theme="dark"]{--bg:#151311;--card:#211e1b;--text:#f1ede7;--muted:#a39d94;--accent:#fb923c;--on:#1f1307;--line:#35302b}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;line-height:1.7}
-main{max-width:720px;margin:0 auto;padding:28px 18px 60px}
-h1{font-size:1.7rem;margin:0 0 4px}
-.sub{color:var(--muted);margin:0 0 20px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;line-height:1.75}
+main{max-width:720px;margin:0 auto;padding:24px 16px 60px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:3px solid var(--text);margin-bottom:18px;padding-bottom:10px}
+h1{font-size:2.4rem;letter-spacing:.08em;margin:0;line-height:1.2;font-family:Georgia,"Noto Serif TC",serif}
+.sub{color:var(--muted);margin:4px 0 8px}
 select,input,textarea{width:100%;padding:10px 12px;font-size:1rem;font-family:inherit;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);margin-bottom:12px}
-textarea{min-height:110px;resize:vertical}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
-.tag{display:inline-block;font-size:.75rem;color:var(--accent);border:1px solid var(--accent);border-radius:99px;padding:0 9px;margin-bottom:6px}
-.card h2{font-size:1.15rem;margin:0 0 6px;line-height:1.4}
-.card p{margin:0 0 12px;color:var(--muted)}
+textarea{min-height:140px;resize:vertical}
+.card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:18px;margin-bottom:16px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.tag{display:inline-block;font-size:.75rem;color:var(--accent);border:1px solid var(--accent);border-radius:99px;padding:0 9px;margin-bottom:8px}
+.card h2{font-size:1.2rem;margin:0 0 8px;line-height:1.45;font-family:Georgia,"Noto Serif TC",serif}
+.card p{margin:0 0 14px;color:var(--muted);white-space:pre-line}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:.85rem;color:var(--muted)}
-.btn{background:var(--accent);color:#fff;text-decoration:none;padding:7px 14px;border-radius:99px;font-size:.9rem;border:0;cursor:pointer;font-family:inherit}
-.btn.alt{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.btn{display:inline-block;background:var(--accent);color:var(--on);text-decoration:none;padding:6px 14px;border-radius:99px;font-size:.9rem;border:1px solid var(--accent);cursor:pointer;font-family:inherit}
+.btn.alt{background:transparent;color:var(--accent)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
-.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:99px;padding:5px 14px;font-size:.9rem;cursor:pointer}
-.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:99px;padding:5px 14px;font-size:.9rem;cursor:pointer;font-family:inherit}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--on)}
 .wk{font-size:.75rem;color:var(--muted);margin-left:6px}
 #info,#msg,#auth-msg{color:var(--muted);font-size:.9rem;margin:0 0 12px}
 #admin,#login-box{border:2px dashed var(--accent);border-radius:14px;padding:16px;margin-bottom:24px}
 #admin h3,#login-box h3{margin:0 0 12px}
 #admin label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:2px}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.item{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.item{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:var(--card)}
+.item summary{cursor:pointer;font-weight:600}
+.item[open] summary{margin-bottom:10px}
+.count{font-size:.8rem;color:var(--muted);margin:-6px 0 10px}
+.short{color:#dc2626}
 .cand{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:8px 12px;margin-bottom:6px;font:inherit;font-size:.9rem;cursor:pointer}
 .cand small{display:block;color:var(--muted);font-size:.8rem;margin-top:2px;line-height:1.4}
 .cand.done{opacity:.5}
@@ -43,31 +48,62 @@ textarea{min-height:110px;resize:vertical}
 const SUPABASE_URL="https://dyhtacvrogvpzsytrxxh.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_yPzFxCPNwat8WWomONxAQw_C-WoDfgv";
 const WORKER_URL="https://news-fetcher2.jsotchan224.workers.dev";
+const MIN_LEN=100,LOADING="⏳ 正在自動擷取完整摘要與影片…";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const len=s=>[...String(s||"").replace(/\s/g,"")].length;
+const https=u=>/^https:\/\//.test(u||"");
+const keyOf=n=>n.link||n.youtube||n.title||"";
 let D=[],CAND=[],candStatus="尚未載入",cat="全部",W=0,editing=false,showLogin=false,currentUser=null,delArm=false,cs="全部";
+let favs=load("news-favs",[]),favOnly=false,shown=[],warned="";
+if(!Array.isArray(favs))favs=[];
+const openItems=new WeakSet(),pending=new Set();
 
-$("root").innerHTML='<h1>📰 NEWS</h1><p class="sub">週一早上 NEWS</p><div id="bar"></div><section id="login-box" hidden></section><section id="admin" hidden></section><input id="q" type="search" placeholder="🔍 搜尋標題、摘要、來源…"><div class="chips" id="chips"></div><select id="week"></select><p id="info"></p><div id="list"><p class="sub">載入新聞中…</p></div>';
+function setTheme(t){document.documentElement.dataset.theme=t;const b=$("theme");if(b)b.textContent=t==="dark"?"☀️ 淺色":"🌙 深色"}
+
+$("root").innerHTML='<header><div><h1>NEWS</h1><p class="sub">週一早上 NEWS</p></div><button class="btn alt" id="theme"></button></header><div id="bar"></div><section id="login-box" hidden></section><section id="admin" hidden></section><input id="q" type="search" placeholder="🔍 搜尋標題、摘要、來源…"><div class="chips" id="chips"></div><select id="week"></select><p id="info"></p><div id="list"><p class="sub">載入新聞中…</p></div>';
 const sel=$("week"),q=$("q");
+setTheme(load("news-theme",matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"));
+$("theme").onclick=()=>{const t=document.documentElement.dataset.theme==="dark"?"light":"dark";setTheme(t);keep("news-theme",t)};
 
 function fillWeeks(){sel.innerHTML="";D.forEach((w,i)=>sel.add(new Option(w.week||"(未命名)",i)));if(W>=D.length)W=0;sel.value=W}
 function render(){
-  const i=+sel.value||0,kw=q.value.trim().toLowerCase();
+  const i=+sel.value||0,kw=q.value.trim().toLowerCase(),all=kw||favOnly;
   const tags=["全部",...new Set(D.flatMap(w=>w.items.map(n=>n.tag).filter(Boolean)))];
   if(!tags.includes(cat))cat="全部";
-  $("chips").innerHTML=tags.map(t=>`<button class="chip${t===cat?" on":""}" data-t="${esc(t)}">${esc(t)}</button>`).join("");
-  let pool=kw?D.flatMap(w=>w.items.map(n=>({...n,week:w.week}))):(D[i]?D[i].items:[]);
+  $("chips").innerHTML=`<button class="chip${favOnly?" on":""}" data-fav="1">★ 收藏 ${favs.length}</button>`+tags.map(t=>`<button class="chip${t===cat?" on":""}" data-t="${esc(t)}">${esc(t)}</button>`).join("");
+  let pool=favOnly?favs:kw?D.flatMap(w=>w.items.map(n=>({...n,week:w.week}))):(D[i]?D[i].items.map(n=>({...n,week:D[i].week})):[]);
   pool=pool.filter(n=>(cat==="全部"||n.tag===cat)&&(!kw||((n.title||"")+(n.summary||"")+(n.source||"")+(n.tag||"")).toLowerCase().includes(kw)));
-  sel.style.display=kw?"none":"";
-  $("info").textContent=kw?`搜尋全部週次：找到 ${pool.length} 則`:"";
-  $("list").innerHTML=pool.length?pool.map(n=>`<article class="card"><span class="tag">${esc(n.tag||"")}</span>${n.week?`<span class="wk">${esc(n.week)}</span>`:""}<h2>${esc(n.title||"")}</h2><p>${esc(n.summary||"")}</p><div class="row"><span>來源：${esc(n.source||"")}</span><span>${/^https:\/\//.test(n.link||"")?`<a class="btn alt" href="${esc(n.link)}" target="_blank" rel="noopener">原文</a> `:""}${/^https:\/\//.test(n.youtube||"")?`<a class="btn" href="${esc(n.youtube)}" target="_blank" rel="noopener">▶ 看 YouTube</a>`:""}</span></div></article>`).join(""):'<p class="sub">沒有符合的新聞</p>';
+  shown=pool;
+  sel.style.display=all?"none":"";
+  $("info").textContent=favOnly?`我的收藏：${pool.length} 則（只存在這台裝置）`:kw?`搜尋全部週次：找到 ${pool.length} 則`:"";
+  $("list").innerHTML=pool.length?pool.map((n,k)=>{
+    const f=favs.some(x=>keyOf(x)===keyOf(n));
+    return `<article class="card">${n.tag?`<span class="tag">${esc(n.tag)}</span>`:""}${all&&n.week?`<span class="wk">${esc(n.week)}</span>`:""}<h2>${esc(n.title||"")}</h2><p>${esc(n.summary||"")}</p><div class="row"><span>來源：${esc(n.source||"")}</span><span>${https(n.link)?`<a class="btn alt" href="${esc(n.link)}" target="_blank" rel="noopener">原文</a> `:""}${https(n.youtube)?`<a class="btn" href="${esc(n.youtube)}" target="_blank" rel="noopener">▶ YouTube</a>`:""}</span></div><div class="row" style="margin-top:10px;justify-content:flex-start"><button class="btn alt" data-save="${k}">${f?"★ 已收藏":"☆ 收藏"}</button><button class="btn alt" data-share="${k}">↗ 分享</button></div></article>`}).join(""):`<p class="sub">${favOnly&&!favs.length?"還沒有收藏的新聞":"沒有符合的新聞"}</p>`;
 }
-$("chips").onclick=e=>{const t=e.target.dataset.t;if(t){cat=t;render()}};
+$("chips").onclick=e=>{const d=e.target.dataset;if(d.fav){favOnly=!favOnly;render()}else if(d.t){cat=d.t;render()}};
+$("list").onclick=async e=>{
+  const b=e.target,d=b.dataset;
+  if(d.save!==undefined){
+    const n=shown[+d.save],k=keyOf(n),had=favs.some(x=>keyOf(x)===k);
+    favs=had?favs.filter(x=>keyOf(x)!==k):[{...n},...favs];keep("news-favs",favs);render();
+  }else if(d.share!==undefined){
+    const n=shown[+d.share];
+    const url=https(n.link)?n.link:https(n.youtube)?n.youtube:location.href.split("#")[0]+(n.week?"#w="+encodeURIComponent(n.week):"");
+    try{
+      if(navigator.share)await navigator.share({title:n.title||"NEWS",url});
+      else{await navigator.clipboard.writeText((n.title||"")+"\n"+url);b.textContent="✓ 已複製"}
+    }catch(err){if(err.name!=="AbortError")prompt("請複製連結",url)}
+  }
+};
 q.oninput=render;sel.onchange=()=>{W=+sel.value;render()};
 
 function mk(t,tx,c,fn){const e=document.createElement(t);if(tx)e.textContent=tx;if(c)e.className=c;if(fn)e.onclick=fn;return e}
-function field(p,l,o,k,m){p.append(mk("label",l));const i=document.createElement(m?"textarea":"input");i.value=o[k]||"";i.oninput=()=>{o[k]=i.value};p.append(i)}
+function field(p,l,o,k,m,after){p.append(mk("label",l));const i=document.createElement(m?"textarea":"input");i.value=o[k]||"";i.oninput=()=>{o[k]=i.value;if(after)after()};p.append(i)}
+const blank=()=>({tag:"",title:"",summary:"",source:"",link:"",youtube:""});
 
 function drawBar(){
   const b=$("bar");b.innerHTML="";const w=mk("div","","btns");
@@ -94,29 +130,64 @@ async function fetchCandidates(){
   candStatus="⏳ 正在抓取本週報導者、中央社 YouTube、公視新聞…";if(editing)drawAdmin();
   try{
     const r=await fetch(WORKER_URL);if(!r.ok)throw new Error("HTTP "+r.status);
-    CAND=await r.json();candStatus=`✅ 已抓回本週 ${CAND.length} 則新聞與影片`;
+    const j=await r.json();if(!Array.isArray(j))throw new Error("資料格式不正確");
+    CAND=j;candStatus=`✅ 已抓回本週 ${CAND.length} 則新聞與影片`;
   }catch(e){candStatus="❌ 抓取失敗："+e.message}
   if(editing)drawAdmin();
 }
+async function addCandidate(w,c){
+  const url=c.link||c.youtube,old=c.summary||"";
+  const need=url&&(len(old)<200||(!c.youtube&&c.source==="公視新聞"));
+  const item={tag:c.tag||"",title:c.title||"",summary:need?LOADING:old,source:c.source||"",youtube:c.youtube||"",link:c.link||""};
+  w.items.push(item);
+  if(!need){if(len(old)<MIN_LEN)openItems.add(item);drawAdmin();return}
+  pending.add(item);drawAdmin();
+  let got="";
+  try{
+    const r=await fetch(WORKER_URL+"?url="+encodeURIComponent(url));if(!r.ok)throw new Error("HTTP "+r.status);
+    const d=await r.json();got=d.summary||"";
+    if(d.youtube&&!item.youtube)item.youtube=d.youtube;
+  }catch(e){}
+  if(item.summary===LOADING)item.summary=len(got)>len(old)?got:old;
+  pending.delete(item);
+  if(len(item.summary)<MIN_LEN)openItems.add(item);
+  drawAdmin();
+}
+function itemBox(w,n,k){
+  const box=mk("details","","item");box.open=openItems.has(n);
+  box.ontoggle=()=>{box.open?openItems.add(n):openItems.delete(n)};
+  const head=mk("summary",""),count=mk("p","","count");
+  const update=()=>{
+    const l=len(n.summary),short=l<MIN_LEN;
+    head.textContent=`${k+1}. ${n.title||"(未填標題)"}${short?" ⚠️":""}`;
+    count.textContent=short?`摘要 ${l} 字，還差 ${MIN_LEN-l} 字`:`摘要 ${l} 字 ✓`;
+    count.className="count"+(short?" short":"");
+  };
+  box.append(head);
+  field(box,"分類",n,"tag");field(box,"標題",n,"title",false,update);field(box,"摘要（至少約 100 字）",n,"summary",true,update);
+  box.append(count);
+  field(box,"來源",n,"source");field(box,"原文連結",n,"link");field(box,"YouTube 連結",n,"youtube");
+  const move=d=>{const j=k+d;if(j<0||j>=w.items.length)return;[w.items[k],w.items[j]]=[w.items[j],w.items[k]];drawAdmin()};
+  const b=mk("div","","btns");
+  b.append(mk("button","↑ 上移","btn alt",()=>move(-1)),mk("button","↓ 下移","btn alt",()=>move(1)));
+  let arm=false;const del=mk("button","刪除這則","btn alt",()=>{if(!arm){arm=true;del.textContent="再按一次確認刪除";return}w.items.splice(k,1);pending.delete(n);drawAdmin()});
+  b.append(del);box.append(b);update();return box;
+}
 function drawAdmin(){
-  const a=$("admin");a.hidden=!editing||!currentUser;a.innerHTML="";if(a.hidden)return;
+  const a=$("admin"),y=scrollY;a.hidden=!editing||!currentUser;a.innerHTML="";if(a.hidden)return;
   a.append(mk("h3","✏️ 編輯後台"));
   const top=mk("div","","btns");
-  top.append(mk("button","＋ 新增一週","btn alt",()=>{D.unshift({week:"",items:[{tag:"",title:"",summary:"",source:"",youtube:""}]});W=0;delArm=false;drawAdmin()}));
+  top.append(mk("button","＋ 新增一週","btn alt",()=>{const n=blank();openItems.add(n);D.unshift({week:"",items:[n]});W=0;delArm=false;drawAdmin()}));
   a.append(top);
   if(D.length){
+    if(W>=D.length)W=0;
     const ws=document.createElement("select");D.forEach((w,i)=>ws.add(new Option(w.week||"(未命名)",i)));
     ws.value=W;ws.onchange=()=>{W=+ws.value;delArm=false;drawAdmin()};a.append(ws);
     const w=D[W];field(a,"週次標題（例：2026/12/07 – 12/13）",w,"week");
-    w.items.forEach((n,k)=>{
-      const box=mk("div","","item");box.append(mk("strong","第 "+(k+1)+" 則"));
-      field(box,"分類",n,"tag");field(box,"標題",n,"title");field(box,"摘要",n,"summary",true);
-      field(box,"來源",n,"source");field(box,"原文連結",n,"link");field(box,"YouTube 連結",n,"youtube");
-      box.append(mk("button","刪除這則","btn alt",()=>{w.items.splice(k,1);drawAdmin()}));a.append(box);
-    });
+    w.items.forEach((n,k)=>a.append(itemBox(w,n,k)));
     const b=mk("div","","btns");
-    b.append(mk("button","＋ 新增一則","btn alt",()=>{w.items.push({tag:"",title:"",summary:"",source:"",youtube:""});drawAdmin()}));
-    b.append(mk("button",delArm?"再按一次確認刪除整週":"刪除這一週","btn alt",()=>{if(!delArm){delArm=true;drawAdmin()}else{D.splice(W,1);W=0;delArm=false;drawAdmin()}}));
+    b.append(mk("button","＋ 新增一則","btn alt",()=>{const n=blank();openItems.add(n);w.items.push(n);drawAdmin()}));
+    b.append(mk("button",delArm?"再按一次確認刪除整週":"刪除這一週","btn alt",()=>{if(!delArm){delArm=true;drawAdmin()}else{w.items.forEach(n=>pending.delete(n));D.splice(W,1);W=0;delArm=false;drawAdmin()}}));
     a.append(b,mk("h3","📥 本週新聞：報導者、中央社(YouTube)、公視新聞"));
     const sr=mk("div","","btns");sr.append(mk("button","🔄 重新抓取","btn alt",fetchCandidates));
     a.append(sr,mk("p",candStatus,"sub"));
@@ -124,40 +195,35 @@ function drawAdmin(){
     ["全部","報導者","中央社","公視新聞"].forEach(s=>fb.append(mk("button",s,"chip"+(s===cs?" on":""),()=>{cs=s;drawAdmin()})));
     a.append(fb);
     CAND.filter(c=>cs==="全部"||c.source===cs).forEach(c=>{
-      const targetUrl=c.link||c.youtube;
-      const done=w.items.some(n=>(n.link&&n.link===c.link)||(n.youtube&&n.youtube===c.youtube));
-      const btn=mk("button","","cand"+(done?" done":""),async()=>{
-        if(done)return;
-        const needFetch=((!c.summary||c.summary.length<200)||(!c.youtube&&c.source==="公視新聞"))&&targetUrl;
-        const item={tag:c.tag,title:c.title,summary:needFetch?"⏳ 正在自動擷取 200–400 字完整摘要與影片…":c.summary,source:c.source,youtube:c.youtube||"",link:c.link||""};
-        w.items.push(item);drawAdmin();
-        if(needFetch){
-          try{
-            const r=await fetch(WORKER_URL+"?url="+encodeURIComponent(targetUrl));
-            const d=await r.json();
-            item.summary=(d.summary&&d.summary.length>c.summary.length)?d.summary:c.summary;
-            if(d.youtube)item.youtube=d.youtube;
-          }catch(e){item.summary=c.summary}
-          drawAdmin();
-        }
-      });
+      const done=w.items.some(n=>(c.link&&n.link===c.link)||(c.youtube&&n.youtube===c.youtube));
+      const btn=mk("button","","cand"+(done?" done":""),()=>{if(!done)addCandidate(w,c)});
       btn.append(document.createTextNode((done?"✓ ":"＋ ")+"["+c.source+"・"+c.tag+"] "+c.title));
       if(c.summary)btn.append(mk("small",c.summary));a.append(btn);
     });
   }
   const s=mk("div","","btns");s.append(mk("button","💾 儲存並發布","btn",save));
   a.append(s,Object.assign(mk("p",""),{id:"msg"}));
+  scrollTo(0,y);
 }
 async function save(){
-  const m=$("msg");m.textContent="儲存中…";
+  const say=t=>{const m=$("msg");if(m)m.textContent=t};
+  if(pending.size){say("⏳ 還有摘要正在擷取，請稍候再發布");return}
+  const short=D.flatMap(w=>w.items.map((n,k)=>len(n.summary)<MIN_LEN?`${w.week||"(未命名)"} 第 ${k+1} 則`:null)).filter(Boolean);
+  const snap=JSON.stringify(D);
+  if(short.length&&warned!==snap){warned=snap;say(`⚠️ 有 ${short.length} 則摘要不到 100 字（${short.slice(0,3).join("、")}${short.length>3?"…":""}）。仍要發布請再按一次。`);return}
+  say("儲存中…");
   const{error}=await sb.from("news_store").upsert({id:1,data:D,updated_at:new Date().toISOString()});
-  if(error)m.textContent="儲存失敗："+error.message;else{m.textContent="✅ 已成功發布！";fillWeeks();render()}
+  if(error)say("儲存失敗："+error.message);else{warned="";say("✅ 已成功發布！");fillWeeks();render()}
 }
 async function init(){
   const{data:{session}}=await sb.auth.getSession();currentUser=session?session.user:null;drawBar();fetchCandidates();
   const{data,error}=await sb.from("news_store").select("data").eq("id",1).single();
   if(error){$("list").innerHTML=`<p class="sub">讀取失敗：${esc(error.message)}</p>`;return}
-  D=data.data||[];const h=parseInt((location.hash||"").slice(2));if(h>=0&&h<D.length)W=h;fillWeeks();render();
+  D=data.data||[];
+  let h="";try{h=decodeURIComponent((location.hash||"").slice(3))}catch(e){}
+  let i=D.findIndex(w=>w.week===h);if(i<0&&/^\d+$/.test(h))i=+h;
+  if(h&&i>=0&&i<D.length)W=i;
+  fillWeeks();render();if(editing)drawAdmin();
 }
 init();
 </script>
