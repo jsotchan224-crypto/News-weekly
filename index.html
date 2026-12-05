@@ -48,7 +48,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let D=[],CAND=[],candStatus="尚未載入",cat="全部",W=0,editing=false,showLogin=false,currentUser=null,delArm=false,cs="全部";
 
-$("root").innerHTML='<h1>📰 每週精選新聞</h1><p class="sub">我挑選的本週重點，附摘要與 YouTube 連結</p><div id="bar"></div><section id="login-box" hidden></section><section id="admin" hidden></section><input id="q" type="search" placeholder="🔍 搜尋標題、摘要、來源…"><div class="chips" id="chips"></div><select id="week"></select><p id="info"></p><div id="list"><p class="sub">載入新聞中…</p></div>';
+$("root").innerHTML='<h1>📰NEWS</h1><p class="sub">週一早上 新聞團體</p><div id="bar"></div><section id="login-box" hidden></section><section id="admin" hidden></section><input id="q" type="search" placeholder="🔍 搜尋標題、摘要、來源…"><div class="chips" id="chips"></div><select id="week"></select><p id="info"></p><div id="list"><p class="sub">載入新聞中…</p></div>';
 const sel=$("week"),q=$("q");
 
 function fillWeeks(){sel.innerHTML="";D.forEach((w,i)=>sel.add(new Option(w.week||"(未命名)",i)));if(W>=D.length)W=0;sel.value=W}
